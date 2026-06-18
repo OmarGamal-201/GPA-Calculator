@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة GPA — كلية الحاسبات جنوب الوادي</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 16px;
+      direction: rtl
+    }
+
+    h1 {
+      text-align: center;
+      color: #60a5fa;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 20px
+    }
+
+    /* TOP METRICS */
+    .top-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .metric {
+      background: #1e293b;
+      border: 1px solid #1e3a5f;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center
+    }
+
+    .m-label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px
+    }
+
+    .m-val {
+      font-size: 28px;
+      font-weight: 700
+    }
+
+    /* SETUP CARD */
+    .setup-card {
+      background: #1e293b;
+      border: 1px solid #1e3a5f;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px
+    }
+
+    .setup-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-bottom: 12px
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .field label {
+      font-size: 11px;
+      color: #94a3b8
+    }
+
+    input[type=number],
+    input[type=text] {
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #1e3a5f;
+      background: #0f172a;
+      color: #e2e8f0;
+      width: 100%;
+      outline: none
+    }
+
+    input:focus {
+      border-color: #60a5fa
+    }
+
+    /* SEMESTER */
+    .sem-card {
+      background: #1e293b;
+      border: 1px solid #1e3a5f;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow: hidden
+    }
+
+    .sem-head {
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      background: #162032
+    }
+
+    .sem-title-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #93c5fd;
+      flex: 1
+    }
+
+    .sem-title-input {
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #1e3a5f;
+      color: #93c5fd;
+      width: 140px;
+      outline: none;
+      padding: 2px 4px
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    .ok {
+      background: #14532d;
+      color: #86efac
+    }
+
+    .warn {
+      background: #451a03;
+      color: #fcd34d
+    }
+
+    .bad {
+      background: #450a0a;
+      color: #fca5a5
+    }
+
+    .pending {
+      background: #1e3a5f;
+      color: #93c5fd
+    }
+
+    .arrow {
+      font-size: 11px;
+      color: #475569;
+      transition: transform .2s;
+      flex-shrink: 0
+    }
+
+    .arrow.open {
+      transform: rotate(180deg)
+    }
+
+    .sem-body {
+      display: none;
+      padding: 14px
+    }
+
+    .sem-body.open {
+      display: block
+    }
+
+    /* COURSE TABLE */
+    .course-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 10px
+    }
+
+    .course-table th {
+      background: #0f172a;
+      color: #64748b;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 500;
+      border-bottom: 1px solid #1e2d45;
+      white-space: nowrap
+    }
+
+    .course-table th:nth-child(2) {
+      text-align: right
+    }
+
+    .course-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e2d45;
+      text-align: center;
+      vertical-align: middle
+    }
+
+    .course-table td:nth-child(2) {
+      text-align: right
+    }
+
+    .course-table tr:last-child td {
+      border-bottom: none
+    }
+
+    select,
+    select.small {
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #1e3a5f;
+      background: #0f172a;
+      color: #e2e8f0;
+      cursor: pointer;
+      outline: none;
+      width: 100%
+    }
+
+    select:focus {
+      border-color: #60a5fa
+    }
+
+    .course-name-input {
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #1e3a5f;
+      background: #0f172a;
+      color: #e2e8f0;
+      width: 100%;
+      outline: none
+    }
+
+    .course-name-input:focus {
+      border-color: #60a5fa
+    }
+
+    .pts-col {
+      color: #60a5fa;
+      font-weight: 600
+    }
+
+    .prod-col {
+      color: #34d399;
+      font-weight: 600
+    }
+
+    .fail-col {
+      color: #f87171;
+      font-weight: 600
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #475569;
+      font-size: 14px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: color .15s
+    }
+
+    .del-btn:hover {
+      color: #f87171
+    }
+
+    .rbadge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 10px;
+      margin-left: 3px;
+      white-space: nowrap
+    }
+
+    .rp {
+      background: #14532d;
+      color: #86efac
+    }
+
+    .rf {
+      background: #451a03;
+      color: #fcd34d
+    }
+
+    /* BUTTONS */
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap
+    }
+
+    .btn-blue {
+      background: #1d4ed8;
+      color: #fff
+    }
+
+    .btn-blue:hover {
+      background: #2563eb
+    }
+
+    .btn-green {
+      background: #15803d;
+      color: #fff
+    }
+
+    .btn-green:hover {
+      background: #16a34a
+    }
+
+    .btn-red {
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid #991b1b
+    }
+
+    .btn-red:hover {
+      background: #991b1b
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #60a5fa;
+      border: 1px solid #1e3a5f
+    }
+
+    .btn-outline:hover {
+      background: #1e3a5f
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    /* RESULTS */
+    .divider {
+      border-top: 1px solid #1e2d45;
+      margin: 10px 0
+    }
+
+    .calc-section {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px
+    }
+
+    .calc-title {
+      font-size: 11px;
+      color: #475569;
+      margin-bottom: 8px;
+      font-weight: 600
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px
+    }
+
+    .fbox {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 10px
+    }
+
+    .flabel {
+      font-size: 10px;
+      color: #64748b;
+      margin-bottom: 3px
+    }
+
+    .fval {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0
+    }
+
+    .fhi {
+      color: #60a5fa
+    }
+
+    .sline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+      margin-bottom: 6px
+    }
+
+    .sbox {
+      background: #1e293b;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px
+    }
+
+    .seq {
+      color: #60a5fa;
+      font-weight: 600
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .rbox {
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #1e3a5f;
+      background: #1e293b
+    }
+
+    .rlabel {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px
+    }
+
+    .rval {
+      font-size: 26px;
+      font-weight: 700
+    }
+
+    .rfrac {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px
+    }
+
+    /* ADJ BOX */
+    .adj-box {
+      background: #0c2545;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #93c5fd;
+      line-height: 2
+    }
+
+    .adj-box-title {
+      font-weight: 600;
+      color: #60a5fa;
+      margin-bottom: 3px;
+      font-size: 11px
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid #1e3a5f;
+      color: #e2e8f0;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity .3s
+    }
+
+    .toast.show {
+      opacity: 1
+    }
+  </style>
+</head>
+
+<body>
+  <h1> حاسبة GPA</h1>
+  <div class="subtitle">كلية الحاسبات والمعلومات — جامعة جنوب الوادي</div>
+
+  <!-- TOP METRICS -->
+  <div class="top-metrics">
+    <div class="metric">
+      <div class="m-label">المعدل التراكمي</div>
+      <div class="m-val" id="total-gpa" style="color:#f87171">—</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">البسط (num)</div>
+      <div class="m-val" id="total-num" style="font-size:18px;padding-top:6px;color:#60a5fa">—</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">المقام (den)</div>
+      <div class="m-val" id="total-den" style="font-size:18px;padding-top:6px;color:#60a5fa">—</div>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="setup-card">
+    <div class="setup-title">⚙️ نقطة البداية — المعدل التراكمي السابق</div>
+    <div class="setup-grid">
+      <div class="field">
+        <label>البسط التراكمي السابق (num)</label>
+        <input type="number" id="init-num" placeholder="مثال: 146.1" step="0.1" oninput="recalcAll()">
+      </div>
+      <div class="field">
+        <label>المقام التراكمي السابق (den)</label>
+        <input type="number" id="init-den" placeholder="مثال: 84" step="1" oninput="recalcAll()">
+      </div>
+    </div>
+    <div style="font-size:11px;color:#475569;margin-top:8px">لو بتبدأ من الصفر اترك الخانتين فاضيتين</div>
+  </div>
+
+  <!-- SEMESTERS CONTAINER -->
+  <div id="sems-container"></div>
+
+  <!-- ADD SEMESTER BUTTON -->
+  <div style="text-align:center;margin-bottom:20px">
+    <button class="btn btn-green" onclick="addSem()">+ أضف فصل دراسي</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ===== DATA ===== */
+    const GRADES = [
+      { label: "A+ (95%+)", p: 4 }, { label: "A  (90-94%)", p: 3.7 },
+      { label: "A- (85-89%)", p: 3.3 }, { label: "B+ (80-84%)", p: 3 },
+      { label: "B  (75-79%)", p: 2.8 }, { label: "C+ (70-74%)", p: 2.6 },
+      { label: "C  (65-69%)", p: 2.3 }, { label: "D+ (60-64%)", p: 2 },
+      { label: "D  (55-59%)", p: 1.7 }, { label: "D- (50-54%)", p: 1.4 },
+      { label: "F  (راسب)", p: 0 }
+    ];
+    const RETAKE_GRADES = [
+      { label: "D+ (60-64%) — الأقصى", p: 2 },
+      { label: "D  (55-59%)", p: 1.7 },
+      { label: "D- (50-54%)", p: 1.4 },
+      { label: "F  (راسب)", p: 0 }
+    ];
+
+    let semId = 0;
+    let sems = []; // [{id, title, courses:[{id,name,hours,type,fails,grade}]}]
+    let courseId = 0;
+
+    /* ===== GRADE SELECT HTML ===== */
+    function gradeOpts(isRetake, selectedP) {
+      const list = isRetake ? RETAKE_GRADES : GRADES;
+      let opts = `<option value="">—</option>`;
+      list.forEach(g => {
+        const sel = selectedP !== null && selectedP === g.p ? "selected" : "";
+        opts += `<option value="${g.p}" ${sel}>${g.label}</option>`;
+      });
+      return opts;
+    }
+
+    /* ===== ADD SEMESTER ===== */
+    function addSem() {
+      const id = ++semId;
+      sems.push({ id, title: `فصل ${sems.length + 1}`, courses: [] });
+      renderSems();
+      addCourse(id);
+      // open new sem
+      setTimeout(() => {
+        const b = document.getElementById(`sb${id}`), a = document.getElementById(`sa${id}`);
+        if (b && a) { b.classList.add("open"); a.classList.add("open"); }
+      }, 50);
+    }
+
+    function removeSem(id) {
+      sems = sems.filter(s => s.id !== id);
+      renderSems(); recalcAll();
+    }
+
+    /* ===== ADD / REMOVE COURSE ===== */
+    function addCourse(semId) {
+      const sem = sems.find(s => s.id === semId); if (!sem) return;
+      sem.courses.push({ id: ++courseId, name: "", hours: 3, type: "new", fails: 0, grade: null });
+      renderCourseTable(semId); recalcAll();
+    }
+
+    function removeCourse(semId, cid) {
+      const sem = sems.find(s => s.id === semId); if (!sem) return;
+      sem.courses = sem.courses.filter(c => c.id !== cid);
+      renderCourseTable(semId); recalcAll();
+    }
+
+    /* ===== RENDER COURSE ROW ===== */
+    function renderCourseTable(semId) {
+      const sem = sems.find(s => s.id === semId); if (!sem) return;
+      const tbody = document.getElementById(`tbody${semId}`); if (!tbody) return;
+      tbody.innerHTML = sem.courses.map(c => {
+        const isRetake = c.type === "retake";
+        const gOpts = gradeOpts(isRetake, c.grade);
+        const failSel = isRetake ? `<select style="width:60px" onchange="setCFails(${semId},${c.id},this.value)">
+      ${[0, 1, 2, 3, 4].map(n => `<option value="${n}" ${c.fails === n ? "selected" : ""}>${n}</option>`).join("")}
+    </select>`: `<span style="color:#475569;font-size:11px">—</span>`;
+        return `<tr id="cr${c.id}">
+      <td><input class="course-name-input" placeholder="اسم المادة" value="${c.name}" onchange="setCName(${semId},${c.id},this.value)"></td>
+      <td>
+        <select style="width:52px" onchange="setCHours(${semId},${c.id},this.value)">
+          ${[1, 2, 3].map(h => `<option value="${h}" ${c.hours === h ? "selected" : ""}>${h}</option>`).join("")}
+        </select>
+      </td>
+      <td>
+        <select style="width:72px" onchange="setCType(${semId},${c.id},this.value)">
+          <option value="new"   ${c.type === "new" ? "selected" : ""}>جديدة</option>
+          <option value="retake"${c.type === "retake" ? "selected" : ""}>إعادة</option>
+        </select>
+      </td>
+      <td>${failSel}</td>
+      <td>
+        <select onchange="setCGrade(${semId},${c.id},this.value)">${gOpts}</select>
+      </td>
+      <td class="${c.grade === null ? "pending" : c.grade === 0 ? "fail-col" : "pts-col"}" id="pts${c.id}">${c.grade === null ? "—" : c.grade}</td>
+      <td class="${c.grade === null ? "pending" : c.grade === 0 ? "fail-col" : "prod-col"}" id="prod${c.id}">${c.grade === null ? "—" : (c.hours * c.grade).toFixed(1)}</td>
+      <td><button class="del-btn" onclick="removeCourse(${semId},${c.id})">✕</button></td>
+    </tr>`;
+      }).join("");
+    }
+
+    /* ===== SETTERS ===== */
+    function setCName(sid, cid, v) { const c = getCourse(sid, cid); if (c) c.name = v; }
+    function setCHours(sid, cid, v) { const c = getCourse(sid, cid); if (c) { c.hours = parseInt(v); recalcAll(); } }
+    function setCType(sid, cid, v) { const c = getCourse(sid, cid); if (c) { c.type = v; if (v === "new") c.fails = 0; c.grade = null; renderCourseTable(sid); recalcAll(); } }
+    function setCFails(sid, cid, v) { const c = getCourse(sid, cid); if (c) { c.fails = parseInt(v); recalcAll(); } }
+    function setCGrade(sid, cid, v) { const c = getCourse(sid, cid); if (c) { c.grade = v === "" ? null : parseFloat(v); renderCourseTable(sid); recalcAll(); } }
+    function getCourse(sid, cid) { const s = sems.find(x => x.id === sid); return s ? s.courses.find(c => c.id === cid) : null; }
+    function setSemTitle(sid, v) { const s = sems.find(x => x.id === sid); if (s) s.title = v; }
+
+    /* ===== CALC ONE SEMESTER ===== */
+    function calcSem(sem, numBefore, denBefore) {
+      let semN = 0, semD = 0, adjN = 0, adjD = 0, adjLines = [];
+      sem.courses.forEach(c => {
+        if (c.grade === null) return;
+        const prod = c.hours * c.grade;
+        if (c.type === "retake") {
+          if (c.grade > 0) {
+            // passed: remove old fails from den, add new pass
+            const netDen = -(c.fails * c.hours) + (c.hours); // net = 0 if fails=1, negative if fails>1
+            adjN += prod;
+            adjD += netDen;
+            semN += prod; semD += c.hours;
+            if (c.fails === 1)
+              adjLines.push(`${c.name || "مادة"} ✓ رسب مرة → صافي المقام = 0`);
+            else if (c.fails > 1)
+              adjLines.push(`${c.name || "مادة"} ✓ رسب ${c.fails} مرات (${c.fails * c.hours} ساعات) → تتشال ${c.fails * c.hours} وترجع ${c.hours} → صافي المقام = ${netDen}`);
+            else
+              adjLines.push(`${c.name || "مادة"} ✓ إعادة — رسوب سابق = 0 مرات`);
+          } else {
+            // failed again: add hours to den
+            adjD += c.hours;
+            semD += c.hours;
+            adjLines.push(`${c.name || "مادة"} ✗ رسب تاني → +${c.hours} للمقام`);
+          }
+        } else {
+          adjN += prod; adjD += c.hours;
+          semN += prod; semD += c.hours;
+        }
+      });
+      const semGPA = semD > 0 ? semN / semD : null;
+      const cumN = numBefore + adjN, cumD = denBefore + adjD;
+      const cumGPA = cumD > 0 ? cumN / cumD : null;
+      return { semN, semD, semGPA, adjN, adjD, adjLines, cumN, cumD, cumGPA };
+    }
+
+    /* ===== RECALC ALL ===== */
+    function recalcAll() {
+      const initN = parseFloat(document.getElementById("init-num").value) || 0;
+      const initD = parseFloat(document.getElementById("init-den").value) || 0;
+      let nb = initN, db = initD;
+      sems.forEach(sem => {
+        const r = calcSem(sem, nb, db);
+        updateSemUI(sem, r, nb, db);
+        nb = r.cumN; db = r.cumD;
+      });
+      // top metrics
+      const gpa = db > 0 ? nb / db : null;
+      const gpaEl = document.getElementById("total-gpa");
+      gpaEl.textContent = gpa !== null ? gpa.toFixed(2) : "—";
+      gpaEl.style.color = gpa === null ? "#475569" : gpa >= 2 ? "#4ade80" : gpa >= 1.4 ? "#fbbf24" : "#f87171";
+      document.getElementById("total-num").textContent = nb > 0 ? nb.toFixed(1) : "—";
+      document.getElementById("total-den").textContent = db > 0 ? db : "—";
+    }
+
+    /* ===== UPDATE SEM UI ===== */
+    function updateSemUI(sem, r, nb, db) {
+      const semChip = document.getElementById(`sem-chip${sem.id}`);
+      const cumChip = document.getElementById(`cum-chip${sem.id}`);
+      if (semChip) {
+        if (r.semGPA !== null) { semChip.textContent = `فصلي: ${r.semGPA.toFixed(2)}`; semChip.className = "chip " + gc(r.semGPA); }
+        else { semChip.textContent = "فصلي: —"; semChip.className = "chip pending"; }
+      }
+      if (cumChip) {
+        if (r.cumGPA !== null) { cumChip.textContent = `تراكمي: ${r.cumGPA.toFixed(2)}`; cumChip.className = "chip " + gc(r.cumGPA); }
+        else { cumChip.textContent = "تراكمي: —"; cumChip.className = "chip pending"; }
+      }
+      // adj box
+      const adjEl = document.getElementById(`adj${sem.id}`);
+      if (adjEl) {
+        if (r.adjLines.length > 0) {
+          adjEl.style.display = "block";
+          adjEl.innerHTML = `<div class="adj-box-title">⚙️ تعديلات الإعادة:</div>${r.adjLines.join("<br>")}`;
+        } else {
+          adjEl.style.display = "none";
+        }
+      }
+      // sem calc lines
+      const filled = sem.courses.filter(c => c.grade !== null);
+      const numParts = filled.filter(c => !(c.type === "retake" && c.grade === 0)).map(c => `${(c.hours * c.grade).toFixed(1)}`);
+      const denParts = sem.courses.filter(c => c.grade !== null).map(c => c.hours);
+      const snEl = document.getElementById(`sn${sem.id}`);
+      const sdEl = document.getElementById(`sd${sem.id}`);
+      const sgEl = document.getElementById(`sg${sem.id}`);
+      if (snEl) snEl.innerHTML = filled.length ? `${numParts.join(" + ")} = <span class="seq">${r.semN.toFixed(1)}</span>` : "—";
+      if (sdEl) sdEl.innerHTML = filled.length ? `${denParts.join(" + ")} = <span class="seq">${r.semD}</span>` : "—";
+      if (sgEl) sgEl.innerHTML = r.semGPA !== null ? `<span class="seq">${r.semN.toFixed(1)} ÷ ${r.semD} = ${r.semGPA.toFixed(2)}</span>` : "—";
+      // cum formulas
+      const cnfEl = document.getElementById(`cnf${sem.id}`);
+      const cdfEl = document.getElementById(`cdf${sem.id}`);
+      if (cnfEl) cnfEl.innerHTML = `${nb.toFixed(1)} + ${r.adjN.toFixed(1)} = <span class="fhi">${r.cumN.toFixed(1)}</span>`;
+      if (cdfEl) cdfEl.innerHTML = `${db} + ${r.adjD} = <span class="fhi">${r.cumD}</span>`;
+      // result boxes
+      const cvEl = document.getElementById(`cv${sem.id}`);
+      const cfEl = document.getElementById(`cf${sem.id}`);
+      const svEl = document.getElementById(`sv${sem.id}`);
+      const sfEl = document.getElementById(`sf${sem.id}`);
+      if (cvEl) { cvEl.textContent = r.cumGPA !== null ? r.cumGPA.toFixed(2) : "—"; cvEl.style.color = r.cumGPA !== null ? gpColor(r.cumGPA) : "#475569"; }
+      if (cfEl) cfEl.textContent = r.cumGPA !== null ? `${r.cumN.toFixed(1)} ÷ ${r.cumD}` : "";
+      if (svEl) { svEl.textContent = r.semGPA !== null ? r.semGPA.toFixed(2) : "—"; svEl.style.color = r.semGPA !== null ? gpColor(r.semGPA) : "#475569"; }
+      if (sfEl) sfEl.textContent = r.semGPA !== null ? `${r.semN.toFixed(1)} ÷ ${r.semD}` : "";
+    }
+
+    function gc(g) { return g >= 2 ? "ok" : g >= 1.4 ? "warn" : "bad" }
+    function gpColor(g) { return g >= 2 ? "#4ade80" : g >= 1.4 ? "#fbbf24" : "#f87171" }
+
+    /* ===== RENDER SEMS ===== */
+    function renderSems() {
+      const container = document.getElementById("sems-container");
+      container.innerHTML = sems.map(sem => `
+  <div class="sem-card" id="sem${sem.id}">
+    <div class="sem-head" onclick="togSem(${sem.id})">
+      <input class="sem-title-input" value="${sem.title}"
+             onclick="event.stopPropagation()"
+             onchange="setSemTitle(${sem.id},this.value)">
+      <div class="chips">
+        <span class="chip pending" id="sem-chip${sem.id}">فصلي: —</span>
+        <span class="chip pending" id="cum-chip${sem.id}">تراكمي: —</span>
+        <span class="arrow" id="sa${sem.id}">▼</span>
+      </div>
+    </div>
+    <div class="sem-body" id="sb${sem.id}">
+      <div class="adj-box" id="adj${sem.id}" style="display:none"></div>
+      <table class="course-table">
+        <thead><tr>
+          <th>اسم المادة</th>
+          <th style="width:52px">ساعات</th>
+          <th style="width:72px">نوع</th>
+          <th style="width:60px">رسوب سابق</th>
+          <th>التقدير</th>
+          <th style="width:40px">نقاط</th>
+          <th style="width:44px">ح×ن</th>
+          <th style="width:28px"></th>
+        </tr></thead>
+        <tbody id="tbody${sem.id}"></tbody>
+      </table>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="addCourse(${sem.id})">+ أضف مادة</button>
+        <button class="btn btn-red" onclick="removeSem(${sem.id})">🗑 احذف الفصل</button>
+      </div>
+      <div class="divider"></div>
+      <div class="calc-section">
+        <div class="calc-title">📐 الحسابات خطوة بخطوة</div>
+        <div class="sline"><span>البسط الفصلي:</span><span class="sbox" id="sn${sem.id}">—</span></div>
+        <div class="sline"><span>المقام الفصلي:</span><span class="sbox" id="sd${sem.id}">—</span></div>
+        <div class="sline"><span>المعدل الفصلي:</span><span class="sbox" id="sg${sem.id}">—</span></div>
+        <div class="divider"></div>
+        <div style="font-size:11px;color:#475569;margin-bottom:6px">المعدل التراكمي بعد الفصل:</div>
+        <div class="formula-grid">
+          <div class="fbox"><div class="flabel">البسط التراكمي</div><div class="fval" id="cnf${sem.id}">—</div></div>
+          <div class="fbox"><div class="flabel">المقام التراكمي</div><div class="fval" id="cdf${sem.id}">—</div></div>
+        </div>
+        <div class="result-grid">
+          <div class="rbox"><div class="rlabel">المعدل التراكمي</div><div class="rval" id="cv${sem.id}">—</div><div class="rfrac" id="cf${sem.id}"></div></div>
+          <div class="rbox"><div class="rlabel">المعدل الفصلي</div><div class="rval" id="sv${sem.id}">—</div><div class="rfrac" id="sf${sem.id}"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>`).join("");
+      sems.forEach(s => renderCourseTable(s.id));
+      recalcAll();
+    }
+
+    function togSem(id) {
+      const b = document.getElementById(`sb${id}`), a = document.getElementById(`sa${id}`);
+      const o = b.classList.contains("open");
+      b.classList.toggle("open", !o); a.classList.toggle("open", !o);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    /* ===== INIT with a starter semester ===== */
+    addSem();
+  </script>
+</body>
+
+</html>
